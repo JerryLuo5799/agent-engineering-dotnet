@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/shared/">
     <Project Path="shared/FakeTicketApi/AgentEngineering.FakeTicketApi.csproj" />
+    <Project Path="shared/ModelClient/AgentEngineering.ModelClient.csproj" />
     <Project Path="shared/Replay/AgentEngineering.Replay.csproj" />
     <Project Path="shared/RunLog/AgentEngineering.RunLog.csproj" />
     <Project Path="shared/SampleData/AgentEngineering.SampleData.csproj" />

@@ -19,3 +19,18 @@ tests/      各期的业务断言
 ```
 dotnet build AgentEngineering.slnx
 ```
+
+## 配置模型端点
+
+需要调用模型的 Demo 统一读取仓库根目录的 `model.settings.json`。这个文件已在 `.gitignore` 中，不会进入版本管理。
+
+1. 把模板 `model.settings.example.json` 复制为 `model.settings.json`。
+2. 填写三个字段：
+
+| 字段 | 含义 | 示例 |
+|---|---|---|
+| `Endpoint` | OpenAI 兼容端点的基地址 | `https://api.openai.com/v1`；Azure OpenAI 用 `https://<资源名>.openai.azure.com/openai/v1/` |
+| `ApiKey` | 该端点的密钥 | |
+| `Model` | 模型名；Azure OpenAI 填部署名 | `gpt-4.1-mini` |
+
+模型必须支持工具调用（function calling）。各期 Demo 会把原始 HTTP 请求体和响应体存到 `runs/<runId>/`（不含请求头，不会写入密钥），`runs/` 和样例数据库 `.data/` 同样不进版本管理。

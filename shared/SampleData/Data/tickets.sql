@@ -1,0 +1,34 @@
+-- 样例工单库：所有期共用。改这里会影响全部期，改完要跑全部测试。
+-- 日期基准：2026-11 第 4 周（周报覆盖 2026-11-23 ~ 2026-11-29）。
+
+CREATE TABLE tickets (
+    id          TEXT PRIMARY KEY,
+    project     TEXT NOT NULL,
+    title       TEXT NOT NULL,
+    status      TEXT NOT NULL,   -- 待处理 / 进行中 / 阻塞 / 已解决 / 已关闭
+    priority    TEXT NOT NULL,   -- P1 / P2 / P3
+    assignee    TEXT NOT NULL,
+    due_date    TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+);
+
+CREATE TABLE ticket_dependencies (
+    ticket_id   TEXT NOT NULL REFERENCES tickets(id),
+    depends_on  TEXT NOT NULL REFERENCES tickets(id),
+    PRIMARY KEY (ticket_id, depends_on)
+);
+
+INSERT INTO tickets VALUES
+ ('APP-38', 'APP', '升级报表服务的数据库驱动',       '进行中', 'P2', '李娜',   '2026-11-27', '2026-11-26 16:20'),
+ ('APP-40', 'APP', '周报模板支持多项目汇总',         '待处理', 'P2', '王磊',   '2026-12-02', '2026-11-24 10:05'),
+ ('APP-41', 'APP', '修复登录页在 Safari 上错位',     '已解决', 'P3', '赵敏',   '2026-11-25', '2026-11-25 18:40'),
+ ('APP-42', 'APP', '导出周报时接口超时',             '阻塞',   'P1', '陈晨',   '2026-11-28', '2026-11-28 09:15'),
+ ('APP-43', 'APP', '工单列表增加按负责人筛选',       '进行中', 'P3', '王磊',   '2026-12-05', '2026-11-27 14:30'),
+ ('APP-44', 'APP', '审批通知邮件模板改版',           '待处理', 'P2', '赵敏',   '2026-12-08', '2026-11-23 11:00'),
+ ('OPS-7',  'OPS', '报表服务扩容到两个实例',         '进行中', 'P1', '周强',   '2026-11-30', '2026-11-28 17:50'),
+ ('OPS-9',  'OPS', '整理上线检查清单',               '已关闭', 'P3', '周强',   '2026-11-20', '2026-11-20 09:30');
+
+INSERT INTO ticket_dependencies VALUES
+ ('APP-42', 'APP-38'),
+ ('APP-42', 'OPS-7'),
+ ('APP-40', 'APP-42');

@@ -6,6 +6,7 @@
 |---|---|
 | `SampleData` | SQLite 工单库（含 APP-42 及其依赖）、会议纪要（两版上线日期冲突）、多版本制度文档、发布记录、Excel 工单表、几十个干扰工具定义 |
 | `FakeTicketApi` | 读取同一份样例数据的假工单 API |
+| `ModelClient` | 读取 `model.settings.json`，创建 OpenAI 兼容端点的 `IChatClient`；可选地存档原始 HTTP 请求体和响应体 |
 | `Replay` | 固定回包与录制回放的 `IChatClient`，保证依赖模型行为的演示可以复现 |
 | `RunLog` | Run 记录与运行事件格式（Run ID、事件序号、工具调用、Token 用量） |
 
