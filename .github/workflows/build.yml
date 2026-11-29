@@ -1,0 +1,28 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build shared, app and tests
+        run: dotnet build AgentEngineering.slnx
+      - name: Build and test every episode
+        shell: bash
+        run: |
+          shopt -s nullglob
+          for sln in episodes/*/*.slnx; do
+            echo "::group::$sln"
+            dotnet test "$sln"
+            echo "::endgroup::"
+          done
+      - name: Test
+        run: dotnet test AgentEngineering.slnx --no-build

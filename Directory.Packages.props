@@ -1,0 +1,15 @@
+<Project>
+
+  <!--
+    所有包版本集中在这里管理，项目文件里的 PackageReference 不写 Version。
+    录制前在这里锁定 Microsoft.Extensions.AI、Microsoft Agent Framework、MCP C# SDK 等包的版本。
+    某期首次用到一个包时再加进来，不预先放用不到的包。
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup>
+  </ItemGroup>
+
+</Project>
