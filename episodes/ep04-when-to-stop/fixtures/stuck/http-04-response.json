@@ -1,0 +1,21 @@
+{
+  "id": "fixture-4",
+  "object": "chat.completion",
+  "created": 1796313600,
+  "model": "fixture",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "风险最大：APP-38\n已查到 APP-38 截止 11-27，已逾期，仍在进行中。查询因为重复调用停止，其他工单的依赖还没查，这个判断不完整。"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1200,
+    "completion_tokens": 60,
+    "total_tokens": 1260
+  }
+}
