@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>第 06 期 · 实时展示 Agent 的运行过程</title>
+<style>
+  body { font-family: "Microsoft YaHei", sans-serif; margin: 24px; background: #f4f4f4; color: #222; }
+  header { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }
+  input { font-size: 18px; padding: 8px 12px; width: 360px; }
+  button { font-size: 18px; padding: 8px 18px; cursor: pointer; }
+  main { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  section { background: #fff; border-radius: 10px; padding: 16px; min-height: 420px; box-shadow: 0 1px 4px #0002; }
+  h2 { font-size: 18px; margin: 0 0 4px; }
+  .api { font: 13px Consolas, monospace; color: #888; margin-bottom: 12px; }
+  .clock { font: 14px Consolas, monospace; color: #b03a2e; float: right; }
+  .answer { white-space: pre-wrap; line-height: 1.6; font-size: 16px; }
+  .wait { color: #999; }
+  ol.steps { padding-left: 20px; margin: 0 0 12px; font-size: 15px; }
+  ol.steps li { margin: 4px 0; }
+  ol.steps li.run::marker { color: #d08a1c; }
+  ol.steps li.done::marker { color: #2f8a3e; }
+  .muted { color: #888; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <input id="q" value="汇总本周的阻塞项">
+  <button id="go">三种方式同时提问</button>
+</header>
+<main>
+  <section><span class="clock" id="c-whole"></span><h2>① 整段返回</h2><div class="api">GET /api/whole</div><div class="answer" id="a-whole"></div></section>
+  <section><span class="clock" id="c-text"></span><h2>② 文本流式</h2><div class="api">GET /api/text（SSE）</div><div class="answer" id="a-text"></div></section>
+  <section><span class="clock" id="c-events"></span><h2>③ 类型化运行事件</h2><div class="api">GET /api/events（SSE）</div>
+    <ol class="steps" id="s-events"></ol><div class="answer" id="a-events"></div><div class="muted" id="r-events"></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let t0 = 0;
+const clock = (mode, label) => $('c-' + mode).textContent = `${label} ${((performance.now() - t0) / 1000).toFixed(1)} s`;
+
+function whole(q) {
+  $('a-whole').innerHTML = '<span class="wait">等待中……</span>';
+  fetch('/api/whole?q=' + encodeURIComponent(q)).then(r => r.json()).then(j => {
+    $('a-whole').textContent = j.answer; clock('whole', '完成');
+  });
+}
+
+function text(q) {
+  $('a-text').innerHTML = '<span class="wait">等待中……</span>';
+  let first = true;
+  const es = new EventSource('/api/text?q=' + encodeURIComponent(q));
+  es.onmessage = e => { if (first) { $('a-text').textContent = ''; first = false; } $('a-text').textContent += e.data; clock('text', '收到'); };
+  es.onerror = () => { es.close(); clock('text', '完成'); };   // 服务端发完就关连接
+}
+
+function events(q) {
+  $('s-events').innerHTML = ''; $('a-events').textContent = ''; $('r-events').textContent = '';
+  const es = new EventSource('/api/events?q=' + encodeURIComponent(q));
+  const step = (html, cls, id) => { const li = document.createElement('li'); li.innerHTML = html; li.className = cls; if (id) li.id = id; $('s-events').appendChild(li); };
+  const on = (type, fn) => es.addEventListener(type, e => { fn(JSON.parse(e.data)); clock('events', '收到'); });
+  on('run.started', e => { $('r-events').textContent = e.runId; step('已开始', 'done'); });
+  on('model.started', e => step(`第 ${e.data.round} 次请求模型……`, 'run', 'm' + e.data.round));
+  on('tool.started', e => step(`正在查询：${e.data.name} ${e.data.arguments}`, 'run', 't' + e.data.callId));
+  on('tool.completed', e => { const li = $('t' + e.data.callId); li.className = 'done'; li.textContent = `${e.data.name} ✓ ${e.data.summary}（${e.data.ms} ms）`; });
+  on('text.delta', e => $('a-events').textContent += e.data.text);
+  on('run.completed', e => { step(`完成：模型 ${e.data.modelCalls} 次，工具 ${e.data.toolCalls} 次`, 'done'); es.close(); clock('events', '完成'); });
+  on('run.failed', e => { step('失败：' + e.data.reason, 'run'); es.close(); });
+}
+
+$('go').onclick = () => { t0 = performance.now(); const q = $('q').value; whole(q); text(q); events(q); };
+</script>
+</body>
+</html>
