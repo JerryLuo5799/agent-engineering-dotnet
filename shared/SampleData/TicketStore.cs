@@ -116,6 +116,14 @@ public sealed class TicketStore
         return result;
     }
 
+    /// <summary>只读连接：执行模型给出的查询时用它，写语句会被 SQLite 拒绝（第 03 期起）。</summary>
+    public SqliteConnection OpenReadOnly()
+    {
+        var connection = new SqliteConnection(new SqliteConnectionStringBuilder(_connectionString) { Mode = SqliteOpenMode.ReadOnly }.ToString());
+        connection.Open();
+        return connection;
+    }
+
     private SqliteConnection Open()
     {
         var connection = new SqliteConnection(_connectionString);

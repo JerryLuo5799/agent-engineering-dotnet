@@ -10,16 +10,20 @@ public static class ChatClientFactory
     /// <summary>
     /// 按 model.settings.json 创建一个 OpenAI 兼容端点的 IChatClient。
     /// 传入 onHttpExchange 时，每次 HTTP 往返的原始请求体和响应体都会交给它（不含请求头，不会泄露密钥）。
+    /// 传入 innerHandler 时，请求不发到网络，交给它处理（例如 shared/Replay 的固定回包）。
     /// </summary>
-    public static IChatClient Create(ModelSettings settings, Action<HttpExchange>? onHttpExchange = null)
+    public static IChatClient Create(ModelSettings settings, Action<HttpExchange>? onHttpExchange = null, HttpMessageHandler? innerHandler = null)
     {
         var options = new OpenAIClientOptions { Endpoint = new Uri(settings.Endpoint) };
-        if (onHttpExchange is not null)
+        if (onHttpExchange is not null || innerHandler is not null)
         {
-            options.Transport = new HttpClientPipelineTransport(new HttpClient(new CaptureHandler(onHttpExchange)
+            var handler = innerHandler ?? new HttpClientHandler();
+            if (onHttpExchange is not null)
             {
-                InnerHandler = new HttpClientHandler(),
-            }));
+                handler = new CaptureHandler(onHttpExchange) { InnerHandler = handler };
+            }
+
+            options.Transport = new HttpClientPipelineTransport(new HttpClient(handler));
         }
 
         return new OpenAIClient(new ApiKeyCredential(settings.ApiKey), options)
