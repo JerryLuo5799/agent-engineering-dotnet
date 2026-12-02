@@ -1,5 +1,6 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.AI;
 
 namespace AgentEngineering.Ep11.CrossSessionMemory;
@@ -25,6 +26,7 @@ public abstract class MemoryStrategy(string directory)
     {
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
         WriteIndented = true,
+        Converters = { new JsonStringEnumConverter() },
     };
 
     public abstract string Name { get; }
@@ -109,31 +111,40 @@ public sealed class ManualMemory(string directory) : MemoryStrategy(directory)
 public sealed class AutoMemory(string directory) : MemoryStrategy(directory)
 {
     public const string Prompt = """
-        你负责维护用户的长期记忆。根据【已有记忆】和【本次会话】，输出更新后的完整记忆列表，只输出 JSON：
-        {"memories": [{"category": "周报格式、工作信息 或 其他", "content": "一句话，单独拿出来也看得懂"}]}
+        你负责维护用户的长期记忆。根据【已有记忆】和【本次会话】，输出更新后的完整记忆列表。
+        每条记忆选一个分类，内容写成一句话，单独拿出来也看得懂。
         只记以后的会话里还用得上的偏好和长期事实；一次性的安排（比如某天请假、某次会议）不要记。
         用户改变了以前的偏好时，以新的为准。
         """;
 
     public override string Name => "auto";
 
-    private sealed record Extracted(List<ExtractedItem> Memories);
+    /// <summary>
+    /// 分类是枚举：随请求发出的 JSON Schema 里只有这三个值。
+    /// 第一版分类是字符串，提示词里写「周报格式、工作信息 或 其他」，模型有时把这句原样抄进分类，按分类删除就一条也删不掉。
+    /// </summary>
+    public enum MemoryCategory
+    {
+        周报格式,
+        工作信息,
+        其他,
+    }
 
-    private sealed record ExtractedItem(string Category, string Content);
+    public sealed record Extracted(List<ExtractedItem> Memories);
+
+    public sealed record ExtractedItem(MemoryCategory Category, string Content);
 
     public override async Task AfterSessionAsync(string date, IReadOnlyList<ChatMessage> transcript, IChatClient client)
     {
         var old = Load();
         var input = $"【已有记忆】\n{JsonSerializer.Serialize(old.Select(i => new { i.Category, i.Content }), Json)}\n\n【本次会话（{date}）】\n{Transcript(transcript)}";
-        var response = await client.GetResponseAsync([new(ChatRole.System, Prompt), new(ChatRole.User, input)],
-            new ChatOptions { ResponseFormat = ChatResponseFormat.Json });
-        var text = response.Text;
-        var json = text[text.IndexOf('{')..(text.LastIndexOf('}') + 1)];
-        var extracted = JsonSerializer.Deserialize<Extracted>(json, Json)?.Memories ?? [];
+        // GetResponseAsync<T>：按 Extracted 生成 JSON Schema 随请求发出，回来再反序列化（第 02 期讲过）
+        var response = await client.GetResponseAsync<Extracted>([new(ChatRole.System, Prompt), new(ChatRole.User, input)], Json);
+        var extracted = response.Result.Memories ?? [];
         var items = extracted.Select((e, i) =>
         {
             var same = old.FirstOrDefault(o => o.Content == e.Content);
-            return same ?? new MemoryItem($"a{i + 1}", e.Category, e.Content, date);
+            return same ?? new MemoryItem($"a{i + 1}", e.Category.ToString(), e.Content, date);
         }).ToList();
         foreach (var item in items.Where(i => !old.Any(o => o.Content == i.Content)))
         {
