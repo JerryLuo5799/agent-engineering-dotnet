@@ -1,0 +1,29 @@
+{
+  "id": "95b5db58-42a1-4ac5-a8ba-115b3a459fef_2uedvug62xjxsledc0_39caa566075147659b17e63d0e6ea165",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "赵敏手上未关闭的工单有 2 张：\n\n- APP-46 移动端审批推送丢失：待处理，P1，截止 2026-12-04\n- APP-44 审批通知邮件模板改版：待处理，P2，截止 2026-12-08",
+        "role": "assistant",
+        "tool_calls": null,
+        "reasoning_content": "Answer in Chinese plain text, brief."
+      }
+    }
+  ],
+  "created": 1796233103,
+  "model": "mimo-v2.6-flash",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 89,
+    "prompt_tokens": 649,
+    "total_tokens": 738,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 448
+    }
+  }
+}

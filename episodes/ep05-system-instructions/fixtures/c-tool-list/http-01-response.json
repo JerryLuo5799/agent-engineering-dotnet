@@ -1,0 +1,38 @@
+{
+  "id": "e3b2a816-ca24-4585-8c7b-87a5bee4f140_2ueefgg62xjp6brjsw_2f1bc8ebd32d4a6c9160fd54eb6a7498",
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "index": 0,
+      "message": {
+        "content": "",
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "id": "call_34f0d66e7027470792bbef17",
+            "function": {
+              "arguments": "{\u0022assignee\u0022: \u0022赵敏\u0022}",
+              "name": "list_open_tickets"
+            },
+            "type": "function"
+          }
+        ],
+        "reasoning_content": "用户问赵敏手上还有哪些没关闭的工单。用 list_open_tickets，assignee=赵敏。"
+      }
+    }
+  ],
+  "created": 1796233100,
+  "model": "mimo-v2.6-flash",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 47,
+    "prompt_tokens": 458,
+    "total_tokens": 505,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 448
+    }
+  }
+}

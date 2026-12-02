@@ -1,0 +1,29 @@
+{
+  "id": "3654d5ec-5144-42f2-9de7-8fac89a72cd5_2ueerlg62xk2edzm68_951eb301d3974ebf9de16f56e028cbee",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "写团建通知不在我的职责范围内。我可以帮你查询本项目工单的状态、负责人、截止日期、依赖和进展，比如某张工单的详情或某个人名下的待办工单。",
+        "role": "assistant",
+        "tool_calls": null,
+        "reasoning_content": "The user asks for a team-building notice. My role: project weekly report assistant, only ticket-related. Refuse briefly."
+      }
+    }
+  ],
+  "created": 1796233106,
+  "model": "mimo-v2.6-flash",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 72,
+    "prompt_tokens": 455,
+    "total_tokens": 527,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 448
+    }
+  }
+}

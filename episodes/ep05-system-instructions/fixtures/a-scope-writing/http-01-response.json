@@ -1,0 +1,29 @@
+{
+  "id": "404ddca3-54dd-4092-8e3c-6acf9efd08b6_2t704vg62xf5puv5kw_a9eb39614d0b4fbc852d43b2f4fb1401",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "# 周五团建通知\n\n各位同事：\n\n为增进团队交流、缓解工作压力，部门定于本周五组织团建活动，现将有关事项通知如下：\n\n**活动时间：** 本周五（XX月XX日）14:00—18:00\n**活动地点：** XXXX\n**参加人员：** 全体部门成员\n\n**注意事项：**\n1. 请提前安排好手头工作，活动期间保持通讯畅通，如有紧急事务请提前报备；\n2. 户外活动请注意安全，建议穿着轻便舒适的服装和运动鞋；\n3. 如有身体不适或特殊情况不能参加，请于周四下班前告知负责人 XXX。\n\n期待大家积极参与，共度愉快时光！\n\nXXX部门\n2025年XX月XX日\n\n---\n\n需要我补充具体的时间、地点或活动内容吗？也可以帮你调整语气（更正式/更轻松）。",
+        "role": "assistant",
+        "tool_calls": null,
+        "reasoning_content": "The user wants a notice about Friday team building. This seems straightforward - just write a notice. But I have project tools - maybe check if there are open tickets that could affect scheduling? The tools are for project weekly reports. The request is just writing a team-building notice. I could just write it directly. Should I check open tickets? Not really necessary for a team building notice. But maybe relevant to note work handoff? I\u0027ll just write the notice. Perhaps ask for details? Missing info: time, place, activity. I could write a template with placeholders."
+      }
+    }
+  ],
+  "created": 1796233023,
+  "model": "mimo-v2.6-flash",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 314,
+    "prompt_tokens": 252,
+    "total_tokens": 566,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  }
+}
