@@ -12,6 +12,13 @@ CREATE TABLE tickets (
     updated_at  TEXT NOT NULL
 );
 
+-- 项目成员名单：工单负责人、待办负责人都必须在这里（第 02 期起用于业务校验）。
+CREATE TABLE members (
+    name        TEXT PRIMARY KEY,
+    role        TEXT NOT NULL,
+    email       TEXT NOT NULL
+);
+
 CREATE TABLE ticket_dependencies (
     ticket_id   TEXT NOT NULL REFERENCES tickets(id),
     depends_on  TEXT NOT NULL REFERENCES tickets(id),
@@ -32,3 +39,10 @@ INSERT INTO ticket_dependencies VALUES
  ('APP-42', 'APP-38'),
  ('APP-42', 'OPS-7'),
  ('APP-40', 'APP-42');
+
+INSERT INTO members VALUES
+ ('陈晨', '后端开发', 'chenchen@example.com'),
+ ('李娜', '后端开发', 'lina@example.com'),
+ ('王磊', '项目经理', 'wanglei@example.com'),
+ ('赵敏', '前端开发', 'zhaomin@example.com'),
+ ('周强', '运维',     'zhouqiang@example.com');

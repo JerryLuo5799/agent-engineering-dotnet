@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Data\tickets.sql" LogicalName="tickets.sql" />
+    <EmbeddedResource Include="Data\minutes\*.md" LogicalName="minutes/%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

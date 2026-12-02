@@ -6,4 +6,7 @@
     <Project Path="shared/RunLog/AgentEngineering.RunLog.csproj" />
     <Project Path="shared/SampleData/AgentEngineering.SampleData.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AgentEngineering.Tests.Ep02/AgentEngineering.Tests.Ep02.csproj" />
+  </Folder>
 </Solution>

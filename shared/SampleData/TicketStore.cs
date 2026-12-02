@@ -13,6 +13,8 @@ public sealed record Ticket(
     string UpdatedAt,
     IReadOnlyList<string> DependsOn);
 
+public sealed record Member(string Name, string Role, string Email);
+
 /// <summary>
 /// 样例工单库（SQLite）。第一次使用时按 Data/tickets.sql 建库；数据库文件放在仓库根目录的 .data/ 下，不进版本管理。
 /// </summary>
@@ -67,6 +69,22 @@ public sealed class TicketStore
         var ticketId = reader.GetString(0);
         return new Ticket(ticketId, reader.GetString(1), reader.GetString(2), reader.GetString(3), reader.GetString(4),
             reader.GetString(5), reader.GetString(6), reader.GetString(7), DependenciesOf(connection, ticketId));
+    }
+
+    /// <summary>项目成员名单（姓名 → 成员）。</summary>
+    public IReadOnlyDictionary<string, Member> Members()
+    {
+        using var connection = Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT name, role, email FROM members ORDER BY name";
+        using var reader = command.ExecuteReader();
+        var result = new Dictionary<string, Member>(StringComparer.Ordinal);
+        while (reader.Read())
+        {
+            result[reader.GetString(0)] = new Member(reader.GetString(0), reader.GetString(1), reader.GetString(2));
+        }
+
+        return result;
     }
 
     public void SetStatus(string id, string status, DateTime updatedAt)
