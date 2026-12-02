@@ -57,7 +57,7 @@ function events(q) {
   $('s-events').innerHTML = ''; $('a-events').textContent = ''; $('r-events').textContent = '';
   const es = new EventSource('/api/events?q=' + encodeURIComponent(q));
   const step = (html, cls, id) => { const li = document.createElement('li'); li.innerHTML = html; li.className = cls; if (id) li.id = id; $('s-events').appendChild(li); };
-  const on = (type, fn) => es.addEventListener(type, e => { fn(JSON.parse(e.data)); clock('events', '收到'); });
+  const on = (type, fn) => es.addEventListener(type, e => { clock('events', '收到'); fn(JSON.parse(e.data)); });   // 先记时间，完成事件再改成「完成」
   on('run.started', e => { $('r-events').textContent = e.runId; step('已开始', 'done'); });
   on('model.started', e => step(`第 ${e.data.round} 次请求模型……`, 'run', 'm' + e.data.round));
   on('tool.started', e => step(`正在查询：${e.data.name} ${e.data.arguments}`, 'run', 't' + e.data.callId));
