@@ -49,18 +49,40 @@ public class MemoryTests : IDisposable
         Assert.Equal("周报只分三段。", Assert.Single(hits).Item.Content);
     }
 
+    private sealed class FixedClient(string reply) : IChatClient
+    {
+        public List<List<ChatMessage>> Calls { get; } = [];
+
+        public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
+        {
+            Calls.Add(messages.ToList());
+            return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, reply)));
+        }
+
+        public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+        public void Dispose()
+        {
+        }
+    }
+
     [Fact]
-    public async Task AutoForgetsByCategoryAndKeepsTheRest()
+    public async Task AutoSendsTheForgetRequestToTheExtractorAndKeepsWhatItReturns()
     {
         var auto = MemoryStrategy.Create("auto", _dir, null!);
         Directory.CreateDirectory(_dir);
         File.WriteAllText(auto.FilePath, """
             [{"id":"a1","category":"工作信息","content":"用户是报表组的","source":"2026-11-26"},
-             {"id":"a2","category":"周报格式","content":"周报只分三段","source":"2026-11-26"},
+             {"id":"a2","category":"工作信息","content":"周报只分三段","source":"2026-11-26"},
              {"id":"a3","category":"周报格式","content":"每条不超过 20 字","source":"2026-11-26"}]
             """);
-        var removed = await auto.ForgetAsync(Script.ForgetRequest);
-        Assert.Equal(2, removed.Count);
+        var client = new FixedClient("""{"memories":[{"category":"工作信息","content":"用户是报表组的"}]}""");
+        var removed = await auto.ForgetAsync(Script.ForgetRequest, client);
+        Assert.Contains(Script.ForgetRequest, client.Calls.Single().Last().Text);   // 删除请求交给了提取那一步
+        Assert.Equal(2, removed.Count);                                            // 分类标错的那条也删了
         Assert.Equal("用户是报表组的", Assert.Single(auto.Load()).Content);
     }
 
@@ -84,7 +106,7 @@ public class MemoryTests : IDisposable
         Assert.Contains(hits, h => h.Contains("负责人"));
         Assert.DoesNotContain("每条尽量短一点，别超过 20 个字。", hits);   // 单独看不出说的是周报
 
-        var removed = (await retrieval.ForgetAsync(Script.ForgetRequest)).Select(r => r.Content).ToList();
+        var removed = (await retrieval.ForgetAsync(Script.ForgetRequest, null!)).Select(r => r.Content).ToList();
         Assert.Equal(2, removed.Count);
         Assert.Contains(retrieval.Load(), i => i.Content == "每条尽量短一点，别超过 20 个字。");   // 删除也没删到它
     }

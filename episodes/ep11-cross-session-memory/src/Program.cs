@@ -110,7 +110,7 @@ async Task<Dictionary<string, (bool[] Before, bool[] After)>> Scenario(bool verb
         var hits = await memory.RecallAsync(Script.ReportRequest);
         var before = await Report(client, run, name, hits, verbose, "新会话");
 
-        var removed = await memory.ForgetAsync(Script.ForgetRequest);
+        var removed = await memory.ForgetAsync(Script.ForgetRequest, client);
         run.Record("memory.forget", new { strategy = name, removed = removed.Select(r => r.Content), left = memory.Load().Select(i => i.Content) });
         if (verbose)
         {

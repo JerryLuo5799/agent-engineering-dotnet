@@ -54,15 +54,7 @@ public abstract class MemoryStrategy(string directory)
     public virtual Task<List<Hit>> RecallAsync(string request) => Task.FromResult(Load().Select(i => new Hit(i, null)).ToList());
 
     /// <summary>用户要求删除周报格式的偏好时，删掉哪些记忆。返回被删掉的。</summary>
-    public virtual Task<List<MemoryItem>> ForgetAsync(string request)
-    {
-        // 自动提取：记忆带分类，按分类删
-        var items = Load();
-        var removed = items.Where(i => i.Category == "周报格式").ToList();
-        Save(items.Except(removed).ToList());
-        Events.AddRange(removed.Select(i => new MemoryEvent(Name, "delete", i.Source, i.Category, i.Content)));
-        return Task.FromResult(removed);
-    }
+    public abstract Task<List<MemoryItem>> ForgetAsync(string request, IChatClient client);
 
     public static MemoryStrategy Create(string name, string directory, LocalEmbeddings embeddings) => name switch
     {
@@ -97,7 +89,7 @@ public sealed class ManualMemory(string directory) : MemoryStrategy(directory)
         return Task.CompletedTask;
     }
 
-    public override Task<List<MemoryItem>> ForgetAsync(string request)
+    public override Task<List<MemoryItem>> ForgetAsync(string request, IChatClient client)
     {
         var items = Load();
         var removed = items.Where(i => i.Content.Contains("周报")).ToList();
@@ -112,16 +104,15 @@ public sealed class AutoMemory(string directory) : MemoryStrategy(directory)
 {
     public const string Prompt = """
         你负责维护用户的长期记忆。根据【已有记忆】和【本次会话】，输出更新后的完整记忆列表。
-        每条记忆选一个分类，内容写成一句话，单独拿出来也看得懂。
+        每条记忆选一个分类（周报格式：用户要求周报怎么写；工作信息：用户的岗位、负责的工作；其他），内容写成一句话，单独拿出来也看得懂。
         只记以后的会话里还用得上的偏好和长期事实；一次性的安排（比如某天请假、某次会议）不要记。
-        用户改变了以前的偏好时，以新的为准。
+        用户改变了以前的偏好时，以新的为准；用户要求删掉或不再使用的，从列表里去掉。
         """;
 
     public override string Name => "auto";
 
     /// <summary>
-    /// 分类是枚举：随请求发出的 JSON Schema 里只有这三个值。
-    /// 第一版分类是字符串，提示词里写「周报格式、工作信息 或 其他」，模型有时把这句原样抄进分类，按分类删除就一条也删不掉。
+    /// 分类是枚举：随请求发出的 JSON Schema 里只有这三个值。分类只用来显示，删除不靠它（见 ForgetAsync）。
     /// </summary>
     public enum MemoryCategory
     {
@@ -157,6 +148,20 @@ public sealed class AutoMemory(string directory) : MemoryStrategy(directory)
         }
 
         Save(items);
+    }
+
+    /// <summary>
+    /// 删除也交给提取这一步：把用户的删除请求当成一次会话，让模型更新整份记忆。
+    /// 前两版按分类删：分类是字符串时，模型有时把「周报格式、工作信息 或 其他」原样抄进分类；
+    /// 改成枚举后，模型又常把偏好归到「工作信息」——分类是模型的判断，按它删就会漏。
+    /// </summary>
+    public override async Task<List<MemoryItem>> ForgetAsync(string request, IChatClient client)
+    {
+        var before = Load();
+        await AfterSessionAsync(Script.Today, [new ChatMessage(ChatRole.User, request)], client);
+        var after = Load();
+        var removed = before.Where(b => !after.Any(a => a.Content == b.Content)).ToList();
+        return removed;
     }
 
     public static string Transcript(IEnumerable<ChatMessage> messages) =>
@@ -198,7 +203,7 @@ public sealed class RetrievalMemory(string directory, LocalEmbeddings embeddings
         (await ScoreAllAsync(request)).Where(h => h.Score >= Threshold).Take(TopK).ToList();
 
     /// <summary>没有分类可按，只能用删除请求去检索：相似度不低于 Threshold 的都删掉。</summary>
-    public override async Task<List<MemoryItem>> ForgetAsync(string request)
+    public override async Task<List<MemoryItem>> ForgetAsync(string request, IChatClient client)
     {
         var removed = (await ScoreAllAsync(request)).Where(h => h.Score >= Threshold).Select(h => h.Item).ToList();
         Save(Load().Where(i => !removed.Any(r => r.Id == i.Id)).ToList());
