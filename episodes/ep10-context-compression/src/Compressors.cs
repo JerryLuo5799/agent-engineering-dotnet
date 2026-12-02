@@ -116,7 +116,7 @@ public sealed class SummaryCompressor(TokenCounter counter, IChatClient client) 
 
     public override string Name => "summary";
 
-    protected override string MemoryHeader => "[对话摘要]";
+    protected override string MemoryHeader => "[对话摘要] 下面是本次对话更早部分的内容，已经压缩成摘要；回答时把它当作用户和你之前说过的话：";
 
     protected override async Task AbsorbAsync(List<(int Turn, ChatMessage Message)> evicted)
     {
@@ -144,7 +144,7 @@ public sealed class FactsCompressor(TokenCounter counter, IChatClient client) : 
 
     public override string Name => "facts";
 
-    protected override string MemoryHeader => "[会话事实]（压缩时从更早的对话里提取）";
+    protected override string MemoryHeader => "[会话事实] 下面是从本次对话更早部分提取的事实，原话已经压缩掉；回答时把它当作用户和你之前说过的话：";
 
     public Facts Current { get; private set; } = new("", [], []);
 
