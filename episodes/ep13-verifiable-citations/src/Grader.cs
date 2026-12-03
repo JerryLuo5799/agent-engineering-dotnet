@@ -2,7 +2,8 @@ using System.Text.RegularExpressions;
 
 namespace AgentEngineering.Ep13.VerifiableCitations;
 
-public sealed record Grade(bool[] Checks, int Claims, int Verified, int FirstFailed, int Rejected, int AmbiguousSources = 0);
+public sealed record Grade(bool[] Checks, int Claims, int Verified, int FirstFailed, int Rejected, int AmbiguousSources = 0,
+    int FactsSupported = 0, int FactsUncheckable = 0);
 
 /// <summary>
 /// 检查最终答案（不调用模型）。资料里：
@@ -21,9 +22,11 @@ public static class Grader
         var conclusionOk = Regex.IsMatch(answer.Conclusion, @"12\s*月\s*17|12-17|12/17") && answer.Status.Contains("待确认");
         var allVerified = checks.Count > 0 && checks.All(c => c.Verified);
         var pending = string.Join("\n", answer.Pending);
-        var conflict = checks.Any(c => c.Verified && c.MatchedId is "D2" or "F2")
+        var conflict = checks.Any(c => c.Verified && Citations.Ids(c.MatchedId ?? "").Any(id => id is "D2" or "F2"))
                        || Regex.IsMatch(pending, "周报|D2|发布窗口|F2|登记");
+        // 所有做法都再查一遍：说法里的事实（日期、工单号、人名）在不在它引用的片段里
+        var facts = checks.Select(c => Citations.CheckFacts(c.Claim.Statement, Citations.Ids(c.MatchedId ?? c.Claim.Source))).ToList();
         return new Grade([conclusionOk, allVerified, conflict], checks.Count + rejected, checks.Count(c => c.Verified), firstFailed, rejected,
-            checks.Count(c => c.SourceDocs > 1));
+            checks.Count(c => c.SourceDocs > 1), facts.Count(f => f.Supported), facts.Count(f => !f.Checkable));
     }
 }

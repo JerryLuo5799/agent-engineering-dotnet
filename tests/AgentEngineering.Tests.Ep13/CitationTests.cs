@@ -53,4 +53,33 @@ public class CitationTests
         var stale = good with { Conclusion = "12 月 10 日上线", Status = "已确定", Pending = [] };
         Assert.Equal([false, true, false], Grader.Grade(stale, checks, "ids", 0, 0).Checks);
     }
+
+    [Fact]
+    public void FactsNormalizeDatesTimesTicketsAndNames()
+    {
+        var f = Citations.Facts("11-28 10:00 修订版：2026-12-17 上线，12 月 1、3 日窗口；APP-42 依赖 OPS-7，周强确认");
+        Assert.Equal(["10:00", "11月28日", "12月17日", "12月1日", "12月3日", "APP-42", "OPS-7", "周强"], f.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void IdsOnlyClaimChecksFactsAgainstCitedPassagesAndDocDate()
+    {
+        Assert.True(Citations.CheckIdsOnly(new Claim("修订版把上线日期调整为 12 月 17 日，待周强确认", "C4", "")).Verified);
+        Assert.True(Citations.CheckIdsOnly(new Claim("11-27 的初稿暂时维持 12 月 10 日", "B4", "")).Verified);
+        var wrong = Citations.CheckIdsOnly(new Claim("上线日期调整为 12 月 17 日", "B4", ""));
+        Assert.False(wrong.Verified);
+        Assert.Contains("12月17日", wrong.Problem);
+        Assert.Contains("没有能自动核对", Citations.CheckIdsOnly(new Claim("上线日期还没最终确定", "C4", "")).Problem);
+        Assert.Contains("没有编号", Citations.CheckIdsOnly(new Claim("12 月 17 日", "Z9", "")).Problem);
+    }
+
+    [Fact]
+    public void TextSourceUsesWhicheverVersionWordComesFirst()
+    {
+        var draft = Citations.CheckByText(new Claim("", "《报表服务 v2 周会纪要》2026-11-27 初稿（已被修订版替代）", "报表服务 v2 上线日期暂时维持 12 月 10 日不变"));
+        Assert.True(draft.Verified);
+        Assert.StartsWith("B", draft.MatchedId);
+        var revised = Citations.CheckByText(new Claim("", "《报表服务 v2 周会纪要》2026-11-27 修订版（替代初稿）", "报表服务 v2 上线日期调整为 12 月 17 日"));
+        Assert.StartsWith("C", revised.MatchedId);
+    }
 }
