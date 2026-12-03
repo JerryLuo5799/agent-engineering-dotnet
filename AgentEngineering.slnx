@@ -19,5 +19,6 @@
     <Project Path="tests/AgentEngineering.Tests.Ep11/AgentEngineering.Tests.Ep11.csproj" />
     <Project Path="tests/AgentEngineering.Tests.Ep12/AgentEngineering.Tests.Ep12.csproj" />
     <Project Path="tests/AgentEngineering.Tests.Ep13/AgentEngineering.Tests.Ep13.csproj" />
+    <Project Path="tests/AgentEngineering.Tests.Ep14/AgentEngineering.Tests.Ep14.csproj" />
   </Folder>
 </Solution>
