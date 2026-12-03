@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\shared\ModelClient\AgentEngineering.ModelClient.csproj" />
+    <ProjectReference Include="..\..\..\shared\RunLog\AgentEngineering.RunLog.csproj" />
+    <ProjectReference Include="..\..\..\shared\SampleData\AgentEngineering.SampleData.csproj" />
+  </ItemGroup>
+
+</Project>
