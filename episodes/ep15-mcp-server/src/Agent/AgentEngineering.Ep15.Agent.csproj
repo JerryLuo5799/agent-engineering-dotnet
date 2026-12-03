@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tickets\AgentEngineering.Ep15.Tickets.csproj" />
+    <!-- 只为保证先构建 Server；Agent 运行时把它当独立进程启动，不引用它的程序集 -->
+    <ProjectReference Include="..\TicketMcpServer\AgentEngineering.Ep15.TicketMcpServer.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\..\shared\ModelClient\AgentEngineering.ModelClient.csproj" />
+    <ProjectReference Include="..\..\..\..\shared\RunLog\AgentEngineering.RunLog.csproj" />
+  </ItemGroup>
+
+</Project>

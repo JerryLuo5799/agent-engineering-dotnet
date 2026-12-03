@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="src/Agent/AgentEngineering.Ep15.Agent.csproj" />
+  <Project Path="src/TicketMcpServer/AgentEngineering.Ep15.TicketMcpServer.csproj" />
+  <Project Path="src/Tickets/AgentEngineering.Ep15.Tickets.csproj" />
+  <Folder Name="/shared/">
+    <Project Path="../../shared/ModelClient/AgentEngineering.ModelClient.csproj" />
+    <Project Path="../../shared/RunLog/AgentEngineering.RunLog.csproj" />
+    <Project Path="../../shared/SampleData/AgentEngineering.SampleData.csproj" />
+  </Folder>
+</Solution>
