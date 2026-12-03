@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="src/AgentEngineering.Ep13.VerifiableCitations.csproj" />
+  <Folder Name="/shared/">
+    <Project Path="../../shared/ModelClient/AgentEngineering.ModelClient.csproj" />
+    <Project Path="../../shared/RunLog/AgentEngineering.RunLog.csproj" />
+    <Project Path="../../shared/SampleData/AgentEngineering.SampleData.csproj" />
+  </Folder>
+</Solution>

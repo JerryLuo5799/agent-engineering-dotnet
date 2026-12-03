@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Data\*.md" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\shared\ModelClient\AgentEngineering.ModelClient.csproj" />
+    <ProjectReference Include="..\..\..\shared\RunLog\AgentEngineering.RunLog.csproj" />
+  </ItemGroup>
+
+</Project>
