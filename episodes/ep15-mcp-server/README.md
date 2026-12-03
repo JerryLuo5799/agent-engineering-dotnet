@@ -31,7 +31,7 @@ MCP Server 要先构建（Agent 按同一配置去 `src/TicketMcpServer/bin/<配
 
 ## 实测（mimo-v2.6-flash，ModelContextProtocol 2.4.0，Windows，2026-12-04）
 
-**工具发现**：Server ticket-server 1.0.0，协议 2025-11-25；两个工具的名字、描述、参数 Schema 和进程内一致；每次请求里 tools 字段的哈希三种方式相同（8A247323）。
+**工具发现**：Server ticket-server 1.0.0，协议 2026-07-28；两个工具的名字、描述、参数 Schema 和进程内一致；每次请求里 tools 字段的哈希三种方式相同（8A247323）。
 
 **开销**（`bench 200`，机器空闲时，不调用模型）：
 
