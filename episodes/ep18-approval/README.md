@@ -43,4 +43,4 @@ dotnet run --project src -- matrix 5
 
 - `chat` 有 1 遍第二轮只传了 `[APP-46]`，批准后又传了四条。
 - 单次演示里 `proposal` 也出现过一次第二轮只提交 `[APP-46]`：第 2 版变成只关 APP-46，`show` 的版本对比把少掉的三条标了出来，模型也提醒了用户。
-- 单次演示输出在视频仓库 `episodes/2026-12-approval/demo/out/`。
+- 单次演示输出在视频仓库 `episodes/agent-engineering/18-approval/demo/out/`。

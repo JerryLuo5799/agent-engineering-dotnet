@@ -42,4 +42,4 @@ dotnet run --project src -- download <产物ID> <目录>
 - **path**：模型每次都把路径写进了回答，当时都找对了。但文件名是模型起的，同一个项目在后面的轮次里又起了同样的名字（如 `APP_weekly_2026-11-23_2026-11-29.md`），把前面的文件覆盖了：2 份早先的周报，路径还在，内容已经换成后来那次的。
 - **scan**：两份周报同时生成，扫描时两个新文件都在，分不出哪个是这次 Run 的；只有 1 次因为两边时间错开才找对。
 - **register**：每次都按 Run ID 找到自己那份；同名也不覆盖；稍后再读哈希一致。
-- 单次演示（`run register APP` → `show` → `download`，以及改动文件后 `download` 被拒绝）见视频仓库 `episodes/2026-12-artifacts/demo/out/`。
+- 单次演示（`run register APP` → `show` → `download`，以及改动文件后 `download` 被拒绝）见视频仓库 `episodes/agent-engineering/16-artifacts/demo/out/`。

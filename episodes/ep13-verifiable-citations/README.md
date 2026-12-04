@@ -70,7 +70,7 @@ dotnet run --project src -- regrade <文件>       # 每行一个 run id：不�
 - 「说法事实在出处里」对四种做法都不是全过：原文摘录核验只证明这段原文在出处里，证明不了说法本身没有超出原文（比如把两份文档的日期写进同一句）。
 - ids 有 1 遍结论错，也是结构化输出的问题：模型把整段回答（包括依据）都塞进了 conclusion，status 写成 success。
 
-原始输出（核验器修正前）和重新检查的输出在视频仓库 `episodes/2026-12-verifiable-citations/demo/out/`。
+原始输出（核验器修正前）和重新检查的输出在视频仓库 `episodes/agent-engineering/13-verifiable-citations/demo/out/`。
 
 ### 第一轮：三种做法，每种 10 遍
 
