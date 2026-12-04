@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/app/">
+    <Project Path="src/AgentEngineering.App/AgentEngineering.App.csproj" />
+    <Project Path="src/AgentEngineering.App.TicketServer/AgentEngineering.App.TicketServer.csproj" />
+  </Folder>
+  <Folder Name="/shared/">
+    <Project Path="../shared/ModelClient/AgentEngineering.ModelClient.csproj" />
+    <Project Path="../shared/Replay/AgentEngineering.Replay.csproj" />
+    <Project Path="../shared/RunLog/AgentEngineering.RunLog.csproj" />
+    <Project Path="../shared/SampleData/AgentEngineering.SampleData.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="../tests/AgentEngineering.Tests.App/AgentEngineering.Tests.App.csproj" />
+  </Folder>
+</Solution>

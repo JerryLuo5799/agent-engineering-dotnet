@@ -13,6 +13,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      - name: Build app (TicketServer is built first through the project reference)
+        run: dotnet build app/AgentEngineering.App.slnx
       - name: Build shared, app and tests
         run: dotnet build AgentEngineering.slnx
       - name: Build and test every episode

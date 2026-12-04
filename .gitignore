@@ -488,3 +488,6 @@ CLAUDE.md
 model.settings.json
 .data/
 runs/
+
+# app 的源码目录 Artifacts（第 16 期的产物登记）不是构建产物，上面的 artifacts/ 不能把它忽略掉
+!app/src/AgentEngineering.App/Artifacts/

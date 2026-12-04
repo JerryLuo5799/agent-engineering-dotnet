@@ -6,7 +6,12 @@
     <Project Path="shared/RunLog/AgentEngineering.RunLog.csproj" />
     <Project Path="shared/SampleData/AgentEngineering.SampleData.csproj" />
   </Folder>
+  <Folder Name="/app/">
+    <Project Path="app/src/AgentEngineering.App/AgentEngineering.App.csproj" />
+    <Project Path="app/src/AgentEngineering.App.TicketServer/AgentEngineering.App.TicketServer.csproj" />
+  </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/AgentEngineering.Tests.App/AgentEngineering.Tests.App.csproj" />
     <Project Path="tests/AgentEngineering.Tests.Ep02/AgentEngineering.Tests.Ep02.csproj" />
     <Project Path="tests/AgentEngineering.Tests.Ep03/AgentEngineering.Tests.Ep03.csproj" />
     <Project Path="tests/AgentEngineering.Tests.Ep04/AgentEngineering.Tests.Ep04.csproj" />

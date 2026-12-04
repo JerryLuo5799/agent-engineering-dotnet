@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>项目周报助手</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "Microsoft YaHei", sans-serif; margin: 0; background: #f2f3f5; color: #222; }
+  header { display: flex; gap: 12px; align-items: center; padding: 10px 18px; background: #243447; color: #fff; }
+  header h1 { font-size: 18px; margin: 0 12px 0 0; }
+  header input { font-size: 15px; padding: 4px 8px; width: 120px; }
+  header .info { font-size: 13px; opacity: .8; }
+  main { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; padding: 14px; height: calc(100vh - 52px); }
+  section { background: #fff; border-radius: 10px; padding: 14px; box-shadow: 0 1px 4px #0002; overflow: auto; display: flex; flex-direction: column; }
+  h2 { font-size: 15px; margin: 0 0 8px; color: #243447; }
+  #chat { flex: 1; overflow: auto; }
+  .msg { margin: 8px 0; padding: 8px 12px; border-radius: 8px; white-space: pre-wrap; line-height: 1.55; font-size: 14px; }
+  .user { background: #dbe9fb; margin-left: 40px; }
+  .bot { background: #f0f0f0; margin-right: 20px; }
+  .bot.pending { color: #888; }
+  form { display: flex; gap: 8px; margin-top: 8px; }
+  form input { flex: 1; font-size: 15px; padding: 8px 10px; }
+  button { font-size: 14px; padding: 6px 12px; cursor: pointer; }
+  ol.steps { padding-left: 22px; margin: 0; font-size: 13px; }
+  ol.steps li { margin: 3px 0; }
+  ol.steps li.run::marker { color: #d08a1c; }
+  ol.steps li.done::marker { color: #2f8a3e; }
+  ol.steps li.bad::marker { color: #b03a2e; }
+  .muted { color: #888; font-size: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td, th { text-align: left; padding: 4px 6px; border-bottom: 1px solid #eee; vertical-align: top; }
+  pre { background: #f6f6f6; padding: 8px; font-size: 12px; white-space: pre-wrap; max-height: 260px; overflow: auto; }
+  .row { display: flex; gap: 6px; margin: 6px 0; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>项目周报助手</h1>
+  <label>会话 ID <input id="sid" value="s1"></label>
+  <button id="reload">读回历史</button>
+  <button id="report">写这周的周报</button>
+  <span class="info" id="info"></span>
+</header>
+<main>
+  <section>
+    <h2>会话</h2>
+    <div id="chat"></div>
+    <form id="form"><input id="q" placeholder="问点什么，例如：APP-42 现在是什么情况？" autocomplete="off"><button>发送</button></form>
+  </section>
+  <section>
+    <h2>运行过程 <span class="muted" id="runid"></span></h2>
+    <ol class="steps" id="steps"></ol>
+  </section>
+  <section>
+    <h2>产物 <button id="refresh-art">刷新</button></h2>
+    <table id="artifacts"></table>
+    <pre id="art-view" hidden></pre>
+    <h2 style="margin-top:16px">记忆 <button id="refresh-mem">刷新</button></h2>
+    <table id="memory"></table>
+    <div class="row">
+      <input id="forget" placeholder="删除请求，例如：周报格式的偏好都删掉" style="flex:1">
+      <button id="forget-go">删除</button>
+      <button id="extract">从本会话提取记忆</button>
+    </div>
+    <h2 style="margin-top:16px">其他</h2>
+    <div class="row"><button id="esc">升级清单</button><button id="ai">提取待办</button></div>
+    <pre id="other" hidden></pre>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const sid = () => $('sid').value.trim() || 's1';
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+// POST 之后读 SSE 流（EventSource 只能 GET）：按空行切事件，event 是类型，data 是整个 AgentEvent
+async function sse(url, body, onEvent) {
+  const resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (!resp.ok) throw new Error(resp.status + ' ' + await resp.text());
+  const reader = resp.body.getReader(), dec = new TextDecoder();
+  let buf = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+    let i;
+    while ((i = buf.indexOf('\n\n')) >= 0) {
+      const block = buf.slice(0, i); buf = buf.slice(i + 2);
+      const data = block.split('\n').filter(l => l.startsWith('data:')).map(l => l.slice(5).trim()).join('\n');
+      if (data) onEvent(JSON.parse(data));
+    }
+  }
+}
+
+function addMsg(cls, text) { const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; $('chat').appendChild(d); $('chat').scrollTop = 1e9; return d; }
+function step(html, cls, id) { const li = document.createElement('li'); li.innerHTML = html; li.className = cls; if (id) li.id = id; $('steps').appendChild(li); return li; }
+
+function run(url, body, label) {
+  $('steps').innerHTML = ''; $('runid').textContent = '';
+  addMsg('user', label);
+  const bubble = addMsg('bot pending', '……');
+  return sse(url, body, e => {
+    const d = e.data;
+    $('runid').textContent = e.runId;
+    switch (e.type) {
+      case 'run.started': {
+        const c = d.context;
+        step('已开始' + (c ? `：会话 ${esc(c.sessionId)}，项目 ${esc(c.project)}，库里 ${c.historyMessages} 条历史，装配后 ${c.assembledMessages} 条` + (c.compression ? `，触发压缩（第 ${c.compression.turns.join('、')} 轮）` : '') + (c.factsApplied ? '，带会话事实' : '') + `，记忆 ${c.memories} 条` : ''), 'done');
+        break; }
+      case 'model.started': {
+        bubble.textContent = ''; bubble.className = 'msg bot pending';   // 中间轮次的「我先查一下」不留，只留最后一轮
+        const trims = (d.trims || []).length ? '；裁剪：' + esc(d.trims.join('；')) : '';
+        step(`第 ${d.round} 次请求模型${d.purpose ? '（' + esc(d.purpose) + '）' : ''}，估算输入 ${d.estimatedInput ?? '?'} Token${trims}`, 'done');
+        break; }
+      case 'tool.started': step(`正在调用：${esc(d.name)} ${esc(d.arguments)}`, 'run', 't' + d.callId); break;
+      case 'tool.completed': {
+        const li = $('t' + d.callId);
+        if (li) { li.className = d.isError ? 'bad' : 'done'; li.textContent = `${d.name} ${d.isError ? '✗' : '✓'} ${d.summary}（${d.ms} ms${d.trimmed ? '；' + d.trimmed : ''}）`; }
+        break; }
+      case 'text.delta': bubble.className = 'msg bot'; bubble.textContent += d.text; $('chat').scrollTop = 1e9; break;
+      case 'run.completed':
+        bubble.className = 'msg bot'; bubble.textContent = d.answer;
+        step(`完成：${esc(d.stopReasonText)}，模型 ${d.modelCalls} 次，工具 ${d.toolCalls} 次，Token ${d.tokens}` + (d.artifacts.length ? `，产物 ${esc(d.artifacts.join('、'))}` : ''), 'done');
+        loadArtifacts(); break;
+      case 'run.failed': bubble.className = 'msg bot'; bubble.textContent = '失败：' + d.error; step('失败：' + esc(d.error), 'bad'); break;
+      default: step(esc(e.type) + ' ' + esc(JSON.stringify(d)).slice(0, 120), 'done');
+    }
+  }).catch(err => { bubble.textContent = '出错：' + err.message; });
+}
+
+async function loadHistory() {
+  $('chat').innerHTML = '';
+  const j = await (await fetch('/api/sessions/' + encodeURIComponent(sid()))).json();
+  for (const t of j.turns) {
+    const msgs = t.messages;
+    addMsg('user', msgs.find(m => m.role === 'user')?.text || '');
+    const last = [...msgs].reverse().find(m => m.role === 'assistant' && m.text);
+    if (last) addMsg('bot', last.text);
+  }
+  if (!j.turns.length) addMsg('bot pending', '（这个会话还没有消息）');
+}
+
+async function loadArtifacts() {
+  const list = await (await fetch('/api/artifacts')).json();
+  $('artifacts').innerHTML = '<tr><th>ID</th><th>文件</th><th>来源</th><th></th></tr>' + list.map(a =>
+    `<tr><td>${a.id}</td><td>${esc(a.name)}<div class="muted">${a.size} 字节 · ${a.runId}</div></td>
+     <td title="${esc(a.sources.join('\n'))}">${a.sources.length} 项</td>
+     <td><a href="${a.download}">下载</a> <a href="#" data-id="${a.id}" class="view">查看</a></td></tr>`).join('');
+  document.querySelectorAll('a.view').forEach(x => x.onclick = async ev => {
+    ev.preventDefault();
+    const r = await fetch('/api/artifacts/' + x.dataset.id); const j = await r.json();
+    $('art-view').hidden = false; $('art-view').textContent = r.ok ? j.content : '拒绝读取：' + j.error;
+  });
+}
+
+async function loadMemory() {
+  const list = await (await fetch('/api/memory')).json();
+  $('memory').innerHTML = list.length ? list.map(m => `<tr><td>${m.id}</td><td>[${esc(m.category)}] ${esc(m.content)}</td><td><button data-id="${m.id}" class="del">删除</button></td></tr>`).join('') : '<tr><td class="muted">（空）</td></tr>';
+  document.querySelectorAll('button.del').forEach(b => b.onclick = async () => { await fetch('/api/memory/' + b.dataset.id, { method: 'DELETE' }); loadMemory(); });
+}
+
+function show(obj) { $('other').hidden = false; $('other').textContent = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2); }
+
+$('form').onsubmit = ev => { ev.preventDefault(); const q = $('q').value.trim(); if (!q) return; $('q').value = ''; run(`/api/sessions/${encodeURIComponent(sid())}/turns`, { text: q }, q); };
+$('report').onclick = () => run(`/api/sessions/${encodeURIComponent(sid())}/report`, null, '写这周的周报');
+$('reload').onclick = loadHistory;
+$('refresh-art').onclick = loadArtifacts;
+$('refresh-mem').onclick = loadMemory;
+$('forget-go').onclick = async () => { const r = $('forget').value.trim(); if (!r) return; show('处理中……'); show(await (await fetch('/api/memory/forget', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ request: r }) })).json()); loadMemory(); };
+$('extract').onclick = async () => { show('处理中……'); show(await (await fetch(`/api/sessions/${encodeURIComponent(sid())}/memory/extract`, { method: 'POST' })).json()); loadMemory(); };
+$('esc').onclick = async () => { show('升级清单：处理中（要几十秒）……'); const j = await (await fetch('/api/escalations', { method: 'POST' })).json(); show(j.result ?? j); };
+$('ai').onclick = async () => { show('待办提取：处理中……'); const j = await (await fetch('/api/action-items', { method: 'POST' })).json(); show(j.result ?? j); };
+
+fetch('/api/info').then(r => r.json()).then(i => $('info').textContent = `今天 ${i.today} · 工具 ${i.tools} · 模型 ${i.model}${i.docs ? '' : ' · 没有 embedding 模型：search_docs 未注册'}`);
+loadHistory(); loadArtifacts(); loadMemory();
+</script>
+</body>
+</html>
