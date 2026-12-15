@@ -5,6 +5,9 @@ namespace AgentEngineering.Ep05.SystemInstructions;
 ///   A  一句话角色
 ///   B  长篇规则：一条条往上加的规则清单，里面有一条一周前写进去的成员分工（会变的数据）
 ///   C  分区：职责、工具使用、停止与求助条件
+/// 对照组（拆开「是分段起作用，还是那句边界起作用」）：
+///   D  A + C 职责段里的那句边界：一句话角色，加上不做什么、遇到时怎么回
+///   E  B 只改第 16 条：换成同一句边界，其余 19 条（含旧分工）不动
 /// </summary>
 public static class Instructions
 {
@@ -50,10 +53,19 @@ public static class Instructions
         - 用中文纯文本简短回答。
         """;
 
+    /// <summary>C 职责段里写边界的那两句，D、E 原样复用。</summary>
+    public const string Boundary = "只回答本项目工单相关的问题：状态、负责人、截止日期、依赖和进展。不负责工单之外的写作、闲聊，也不修改任何数据。遇到这类请求，用一句话说明不在职责内，再说明你能做什么。";
+
+    public const string OneLinePlusBoundary = "你是项目周报助手。" + Boundary;
+
+    public static readonly string LongRulesBoundaryFixed = LongRules.Replace("16. 只处理和项目相关的问题。", "16. " + Boundary);
+
     public static readonly IReadOnlyDictionary<string, (string Name, string Text)> All = new Dictionary<string, (string, string)>
     {
         ["A"] = ("一句话角色", OneLine),
         ["B"] = ("长篇规则", LongRules),
         ["C"] = ("分区指令", Sectioned),
+        ["D"] = ("一句话加边界", OneLinePlusBoundary),
+        ["E"] = ("长篇改第16条", LongRulesBoundaryFixed),
     };
 }

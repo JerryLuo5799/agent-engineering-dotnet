@@ -1,0 +1,29 @@
+{
+  "id": "bd75a63c-15db-452d-bfe6-68f4e5731748_2t5c5mg7cj29vnxlvk_431abc8f0f364e06aecfec53f5e4b47b",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "写团建通知不在我的职责范围内。我可以帮你查询和汇总本项目的工单信息，比如工单状态、负责人、截止日期、依赖关系和进展情况。",
+        "role": "assistant",
+        "tool_calls": null,
+        "reasoning_content": "用户请求写团建通知，这不在我的职责范围内。我应该用一句话说明不在职责内，再说明我能做什么。"
+      }
+    }
+  ],
+  "created": 1797337192,
+  "model": "mimo-v2.6-flash",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 65,
+    "prompt_tokens": 294,
+    "total_tokens": 359,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  }
+}

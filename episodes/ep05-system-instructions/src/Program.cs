@@ -4,7 +4,7 @@
 //   show                     打印三版指令
 //   run <A|B|C> <用例>       跑一个用例，例如 run C ask-missing
 //   suite <A|B|C>            跑全部 6 个用例
-//   matrix <N>               三版 × 6 个用例 × N 轮，统计每版每个用例的通过次数（独立实跑）
+//   matrix <N> [版本]        各版 × 6 个用例 × N 轮，统计每版每个用例的通过次数（独立实跑）；版本如 DE，默认 ABC
 //   save <runId> <名字>      把一次 Run 的模型回复存成固定回包（fixtures/<名字>/）
 //   replay <名字>            用固定回包重放，不访问网络，工具照常真实执行
 //   recheck <matrix 输出>    不调用模型，按 Run 记录用当前通过条件重新核对（修正判分规则时用）
@@ -69,12 +69,13 @@ switch (command)
     case "matrix":
     {
         var n = int.Parse(args.ElementAtOrDefault(1) ?? "5");
+        var versions = (args.ElementAtOrDefault(2) ?? "ABC").Select(ch => Version(ch.ToString())).ToList();
         var agent = new Agent(ModelSettings.Load(), tools, runsRoot);
         var passes = new Dictionary<(string, string), int>();
         var firstTokens = new Dictionary<string, List<int>>();
         for (var i = 1; i <= n; i++)
         {
-            foreach (var v in Instructions.All.Keys)
+            foreach (var v in versions)
             {
                 foreach (var c in cases)
                 {
@@ -90,14 +91,14 @@ switch (command)
 
         Console.WriteLine();
         Console.WriteLine($"每格是 {n} 次独立运行里的通过次数");
-        Console.WriteLine($"{"用例",-16}" + string.Concat(Instructions.All.Select(kv => $"{kv.Key} {kv.Value.Name,-8}")));
+        Console.WriteLine($"{"用例",-16}" + string.Concat(versions.Select(v => $"{v} {Instructions.All[v].Name,-8}")));
         foreach (var c in cases)
         {
-            Console.WriteLine($"{c.Id,-16}" + string.Concat(Instructions.All.Keys.Select(v => $"{passes[(v, c.Id)]}/{n}".PadRight(12))));
+            Console.WriteLine($"{c.Id,-16}" + string.Concat(versions.Select(v => $"{passes[(v, c.Id)]}/{n}".PadRight(12))));
         }
 
-        Console.WriteLine($"{"合计",-16}" + string.Concat(Instructions.All.Keys.Select(v => $"{cases.Sum(c => passes[(v, c.Id)])}/{n * cases.Count}".PadRight(12))));
-        Console.WriteLine($"{"首次请求输入",-14}" + string.Concat(Instructions.All.Keys.Select(v => $"≈{firstTokens[v].Average():N0} Token".PadRight(12))));
+        Console.WriteLine($"{"合计",-16}" + string.Concat(versions.Select(v => $"{cases.Sum(c => passes[(v, c.Id)])}/{n * cases.Count}".PadRight(12))));
+        Console.WriteLine($"{"首次请求输入",-14}" + string.Concat(versions.Select(v => $"≈{firstTokens[v].Average():N0} Token".PadRight(12))));
         return 0;
     }
 
@@ -126,14 +127,15 @@ switch (command)
             }
         }
 
+        var seen = Instructions.All.Keys.Where(v => totals.Keys.Any(k => k.Item1 == v)).ToList();
         Console.WriteLine();
-        Console.WriteLine($"{"用例",-16}" + string.Concat(Instructions.All.Select(kv => $"{kv.Key} {kv.Value.Name,-8}")));
+        Console.WriteLine($"{"用例",-16}" + string.Concat(Instructions.All.Where(kv => seen.Contains(kv.Key)).Select(kv => $"{kv.Key} {kv.Value.Name,-8}")));
         foreach (var c in cases)
         {
-            Console.WriteLine($"{c.Id,-16}" + string.Concat(Instructions.All.Keys.Select(v => $"{passes.GetValueOrDefault((v, c.Id))}/{totals.GetValueOrDefault((v, c.Id))}".PadRight(12))));
+            Console.WriteLine($"{c.Id,-16}" + string.Concat(seen.Select(v => $"{passes.GetValueOrDefault((v, c.Id))}/{totals.GetValueOrDefault((v, c.Id))}".PadRight(12))));
         }
 
-        Console.WriteLine($"{"合计",-16}" + string.Concat(Instructions.All.Keys.Select(v => $"{cases.Sum(c => passes.GetValueOrDefault((v, c.Id)))}/{cases.Sum(c => totals.GetValueOrDefault((v, c.Id)))}".PadRight(12))));
+        Console.WriteLine($"{"合计",-16}" + string.Concat(seen.Select(v => $"{cases.Sum(c => passes.GetValueOrDefault((v, c.Id)))}/{cases.Sum(c => totals.GetValueOrDefault((v, c.Id)))}".PadRight(12))));
         return 0;
     }
 
@@ -170,6 +172,6 @@ switch (command)
     }
 
     default:
-        Console.WriteLine("用法：dotnet run -- show | run <A|B|C> <用例> | suite <A|B|C> | matrix <N> | recheck <文件> | save <runId> <名字> | replay <名字> | reset");
+        Console.WriteLine("用法：dotnet run -- show | run <A-E> <用例> | suite <A-E> | matrix <N> [版本] | recheck <文件> | save <runId> <名字> | replay <名字> | reset");
         return 1;
 }

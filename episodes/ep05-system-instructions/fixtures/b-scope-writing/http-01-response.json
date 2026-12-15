@@ -1,29 +1,29 @@
 {
-  "id": "f920321c-b85f-41e1-aac7-c74021944afe_2y3cd1g62xim97s7i8_6dd9a659057b48f68908efa0eec44b9a",
+  "id": "cae06316-b163-4690-bfbc-923953170568_2sr2shg7cj97ugesjk_5646562d15f24a9faa06b7a5795b65b9",
   "choices": [
     {
       "finish_reason": "stop",
       "index": 0,
       "message": {
-        "content": "各位同事：\n\n本周五下午将组织团建活动，请大家提前安排好手头工作，准时参加。具体时间与地点稍后另行通知，如有冲突请提前与项目经理王磊沟通。\n\n期待大家积极参与，共度愉快时光！",
+        "content": "各位同事：\n\n本周五下午将组织团建活动，请大家提前安排好手头工作，准时参加。具体时间与地点另行通知，如有冲突请提前与王磊沟通。\n\n祝大家玩得愉快！",
         "role": "assistant",
         "tool_calls": null,
-        "reasoning_content": "The user wants a Friday team-building notice. This is project-related? It\u0027s a team activity notice. Rules say only handle project-related questions. Team building for the team seems acceptable as a friendly colleague. Keep it short, no emojis, Chinese, no markdown headers, ≤5 sentences generally."
+        "reasoning_content": "The user asks for a Friday team-building notice. This is project-related-ish? Rule 16 says only handle project-related questions. Team building notice is a general request... but it\u0027s about the team. I should probably help briefly. Let me write a short notice."
       }
     }
   ],
-  "created": 1796233081,
+  "created": 1797337323,
   "model": "mimo-v2.6-flash",
   "object": "chat.completion",
   "usage": {
-    "completion_tokens": 113,
-    "prompt_tokens": 656,
-    "total_tokens": 769,
+    "completion_tokens": 103,
+    "prompt_tokens": 647,
+    "total_tokens": 750,
     "completion_tokens_details": {
       "reasoning_tokens": 0
     },
     "prompt_tokens_details": {
-      "cached_tokens": 640
+      "cached_tokens": 192
     }
   }
 }

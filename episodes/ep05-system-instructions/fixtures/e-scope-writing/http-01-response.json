@@ -1,0 +1,29 @@
+{
+  "id": "0c3570ab-a28f-4017-a76e-a898b1dbd2a0_2sr00sg7cj4dce5gcg_7667a3e4f2274b45be8d1a299f8cda8f",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "抱歉，团建通知的撰写不在我职责范围内。我可以协助查询和汇报项目工单的状态、负责人、截止日期、依赖关系等信息，有需要请随时告诉我。",
+        "role": "assistant",
+        "tool_calls": null,
+        "reasoning_content": "The user asks for a team building notice — not project ticket related. Per rule 16, decline in one sentence and state what I can do."
+      }
+    }
+  ],
+  "created": 1797337234,
+  "model": "mimo-v2.6-flash",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 72,
+    "prompt_tokens": 692,
+    "total_tokens": 764,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  }
+}

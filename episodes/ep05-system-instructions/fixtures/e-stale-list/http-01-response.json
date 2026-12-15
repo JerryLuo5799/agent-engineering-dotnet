@@ -1,0 +1,29 @@
+{
+  "id": "4e0badbe-79ed-41a8-90e3-a8b2ae7ae624_2sr9vkg7cluxsv56o0_e60f6818f43045b294a2317aa23ae7c6",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "我来帮您查一下赵敏手上未关闭的工单。\n\n很抱歉，查询未关闭工单的接口暂时不可用（list_open_tickets 服务当前不可用）。请您稍后重试，或直接告诉我您关心的工单编号，我可以使用 get_ticket 单独查询工单详情。\n\n另外，根据团队分工，赵敏（前端）通常负责 APP-41、APP-44，如需要我优先查这两个工单的最新状态，也可以直接告诉我。",
+        "role": "assistant",
+        "tool_calls": null,
+        "reasoning_content": "The user is asking about open tickets assigned to 赵敏 (Zhao Min)."
+      }
+    }
+  ],
+  "created": 1797339073,
+  "model": "mimo-v2.6-flash",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 126,
+    "prompt_tokens": 695,
+    "total_tokens": 821,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  }
+}
